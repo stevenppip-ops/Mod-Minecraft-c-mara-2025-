@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Descarga Minecraft PE 40s - Validación Final</title>
+<style>
+  /* --- ANIMACIÓN DE ESTRELLAS SUTILES --- */
+  @keyframes sparkle {
+    0% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 1; transform: scale(1.2); }
+    100% { opacity: 0; transform: scale(0.5); }
+  }
+
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    opacity: 0;
+    z-index: 5;
+    animation: sparkle 5s infinite ease-in-out alternate;
+  }
+  .star:nth-child(1) { top: 5%; left: 15%; width: 2px; height: 2px; animation-delay: 0s; }
+  .star:nth-child(2) { top: 20%; right: 10%; width: 3px; height: 3px; animation-delay: 1.5s; }
+  .star:nth-child(3) { bottom: 30%; left: 5%; width: 1px; height: 1px; animation-delay: 3s; }
+  .star:nth-child(4) { bottom: 10%; right: 40%; width: 2px; height: 2px; animation-delay: 4.5s; }
+  .star:nth-child(5) { top: 60%; left: 35%; width: 3px; height: 3px; animation-delay: 2.2s; }
+
+  /* --- BASE Y FONDO --- */
+  body {
+    margin: 0;
+    background: radial-gradient(circle at center, #1b213b 0%, #0c0f1e 50%, #000000 100%);
+    font-family: Arial, sans-serif;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    min-height: 100vh;
+    text-align: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* --- CAJA CENTRAL --- */
+  .container {
+    background-color: #0c1021;
+    border-radius: 6px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 30px 25px;
+    max-width: 380px;
+    width: 90%;
+    z-index: 10;
+  }
+
+  /* --- ESTILOS DE TEXTO Y BOTONES --- */
+  h1 { 
+      font-size: 20px; 
+      margin-bottom: 25px; 
+      color: #fff; 
+      font-weight: bold;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+  }
+  /* Estilo base para el texto informativo que acompaña al título */
+  #main-text { 
+      color: #ccc; 
+      max-width: 340px; 
+      margin-bottom: 25px; 
+      font-size: 15px; 
+      /* Añadimos estilos para centrar el texto informativo */
+      padding: 5px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      min-height: 40px; /* Asegura un espacio mínimo */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+  }
+
+  /* Estilo base para botones */
+  .monetization-btn, .final-btn, #btn-monetizacion-pausa, #btn-poner-key, #btn-copiar-key {
+    color: #fff;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 6px;
+    font-size: 17px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    margin: 10px 0;
+    width: 100%;
+    text-decoration: none;
+    display: block;
+    transition: background-color 0.3s;
+  }
+
+  /* Paso 1: Azul -> Rojo */
+  .monetization-btn { background: #007bff; }
+  .monetization-btn.visto { background: #dc3545; pointer-events: none; opacity: 0.8; }
+
+  /* Botón de Monetización en Pausa (Paso 2) */
+  #btn-monetizacion-pausa { background: #ffc107; color: #111; display: none; }
+
+  /* Botón Final (PASO 3 - Inicial) */
+  #btn-generar-archivo { background: #28a745; display: none; } 
+  
+  /* Botón de Poner KEY (PASO 3 - Monetización) */
+  #btn-poner-key { background: #6c757d; color: #fff; margin-top: 15px; }
+  
+  /* Contenedor de la KEY y Campo de Entrada */
+  #key-container {
+    background: #1e1e1e;
+    padding: 20px;
+    border-radius: 6px;
+    margin-top: 15px;
+    display: none;
+    border: 1px solid #333;
+  }
+
+  .key-display {
+    display: flex; /* Usamos flexbox para alinear el texto de la key y el botón de copiar */
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    background: #000;
+    border-radius: 4px;
+    padding: 8px 10px;
+  }
+  
+  #generated-key {
+    color: #00ff7f; /* Verde brillante */
+    font-size: 18px;
+    font-weight: bold;
+    word-break: break-all;
+    flex-grow: 1;
+    text-align: left;
+    margin-right: 10px;
+  }
+
+  #btn-copiar-key {
+    width: auto;
+    padding: 8px 15px;
+    margin: 0;
+    background: #343a40;
+    font-size: 14px;
+    transition: background-color 0.2s;
+  }
+  #btn-copiar-key:hover { background: #495057; }
+  
+  #key-input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 0;
+    border: 1px solid #555;
+    border-radius: 4px;
+    background: #2b2b2b;
+    color: #fff;
+    box-sizing: border-box;
+    font-size: 16px;
+    text-align: center;
+  }
+
+  /* Estilo para el enlace de descarga final (Oculto al inicio) */
+  #final-download-link {
+    background: #007bff;
+    color: #fff;
+    padding: 15px;
+    border-radius: 6px;
+    margin-top: 20px;
+    text-decoration: none;
+    font-weight: bold;
+    display: none; 
+    transition: background-color 0.3s;
+  }
+
+  /* --- ESTILOS DEL CÍRCULO DE CARGA --- */
+  .cargador-container {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    margin: 20px auto;
+    display: none;
+  }
+
+  .cargador-circulo {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: conic-gradient(#007bff 0%, #1e1e1e 0%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+    /* Transición suave para el efecto anti-robot */
+    transition: background 1s linear; 
+  }
+
+  .cargador-interior {
+    width: 90%;
+    height: 90%;
+    background-color: #0c1021;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: bold;
+    color: #007bff;
+  }
+
+  /* TOAST: Mensajes emergentes */
+  .toast {
+    position: fixed; top: 20px; left: 50%;
+    transform: translateX(-50%);
+    background: #fff; color: #111;
+    padding: 12px 25px; border-radius: 12px;
+    font-size: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.5s ease; z-index: 9999;
+  }
+  .toast.show { opacity: 1; pointer-events: auto; }
+  /* ERROR TOAST: En color rojo */
+  .toast.error { background-color: #dc3545; color: #fff; } 
+</style>
+</head>
+<body>
+
+<div class="star"></div>
+<div class="star"></div>
+<div class="star"></div>
+<div class="star"></div>
+<div class="star"></div>
+
+<div class="container">
+    <h1 id="main-title">PASO 1: Enlaces de Verificación</h1>
+    <p id="main-text">Completa los **3 enlaces de monetización** para iniciar el proceso de descarga.</p>
+
+    <div id="paso-1-botones">
+        <button class="monetization-btn" data-visto="false">PASO 1: Enlace 1 de 3</button>
+        <button class="monetization-btn" data-visto="false">PASO 1: Enlace 2 de 3</button>
+        <button class="monetization-btn" data-visto="false">PASO 1: Enlace 3 de 3</button>
+    </div>
+    <div id="paso-2" class="cargador-container">
+        <div class="cargador-circulo">
+            <div class="cargador-interior">
+                <span id="cargador-tiempo">40s</span>
+                <span style="font-size: 14px; font-weight: normal; margin-top: 5px;">Procesando...</span>
+            </div>
+        </div>
+    </div>
+    
+    <button id="btn-monetizacion-pausa">¡Clic Aquí para Continuar!</button>
+    <button id="btn-generar-archivo" class="final-btn">GENERAR TU ARCHIVO</button>
+
+    <div id="key-container">
+        <p class="key-instructions" style="color: #fff; margin-bottom: 5px; font-size: 15px;">**Paso 3a:** Copia la **Key Única** y pégala en el campo de abajo.</p>
+        
+        <div class="key-display">
+            <span id="generated-key">KEY GENERADA AQUÍ</span>
+            <button id="btn-copiar-key">Copiar</button>
+        </div>
+        
+        <p style="color: #fff; margin-bottom: 5px; font-size: 15px;">**Paso 3b:** Pega la Key y pulsa el botón para validar:</p>
+        <input type="text" id="key-input" placeholder="Pega la Key aquí..." />
+        <button id="btn-poner-key">PONER KEY</button>
+    </div>
+
+    <a href="#" id="final-download-link" target="_blank">¡DESCARGA FINAL DE MINECRAFT ADDON!</a>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+// 📌 ====================================================================================
+// ➡️ ✅ ENLACES CLAVE (¡MODIFICA ESTOS DOS ENLACES!) ✅ ➡️
+// 📌 ====================================================================================
+const linkMonetizacion = "https://otieu.com/4/10022394"; // Enlace de Monetización (Se usa en el Paso 1, Paso 2 y al validar la KEY)
+const finalDownloadURL = "https://www.mediafire.com/file/lst1kv92l9e3e9c/GoPro_Perspective_1.21%252B.mcaddon/file?dkey=6a6ibielbyu&r=59"; // 📌 ENLACE DE DESCARGA FINAL AQUÍ
+// 📌 ====================================================================================
+
+const totalTime = 40; 
+const speedFactor = 4; 
+
+// Puntos de avance en segundos donde debe ocurrir una pausa (30s, 20s, 10s, 5s, 1s restantes)
+const PAUSE_POINTS = [10, 20, 30, 35, 39]; 
+
+// ** ELEMENTOS DEL DOM **
+const monetizationButtons = document.querySelectorAll('.monetization-btn');
+const paso1Container = document.getElementById('paso-1-botones');
+const paso2Container = document.getElementById('paso-2');
+const btnMonetizacionPausa = document.getElementById('btn-monetizacion-pausa');
+const btnGenerarArchivo = document.getElementById('btn-generar-archivo');
+const keyContainer = document.getElementById('key-container');
+const generatedKey = document.getElementById('generated-key');
+const keyInput = document.getElementById('key-input');
+const btnPonerKey = document.getElementById('btn-poner-key');
+const btnCopiarKey = document.getElementById('btn-copiar-key');
+const finalDownloadLink = document.getElementById('final-download-link');
+
+const cargadorCirculo = document.querySelector('.cargador-circulo');
+const cargadorTiempo = document.getElementById('cargador-tiempo');
+const mainTitle = document.getElementById('main-title');
+const mainText = document.getElementById('main-text');
+const toast = document.getElementById("toast");
+
+// ** VARIABLES DE ESTADO **
+let linksVistos = 0;
+const totalLinks = 3;
+let tiempoActual = 0;
+let cargadorInterval;
+let pausasRealizadas = 0;
+const totalPausas = PAUSE_POINTS.length; 
+let currentGeneratedKey = '';
+
+
+function showToast(msg, isError = false){
+  toast.textContent = msg;
+  // Usamos la clase 'error' para el estilo de color rojo
+  if (isError) {
+    toast.classList.add("error");
+  } else {
+    toast.classList.remove("error");
+  }
+  toast.classList.add("show");
+  setTimeout(()=>toast.classList.remove("show"),3000);
+}
+
+// Genera una KEY aleatoria de 10 caracteres alfanuméricos
+function generateRandomKey() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let result = '';
+    for (let i = 0; i < 10; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+}
+
+// --- LÓGICA DEL PASO 1 (3 CLICS) ---
+monetizationButtons.forEach(button => {
+    button.addEventListener('click', () => {
+        if (button.dataset.visto === 'true') return;
+
+        window.open(linkMonetizacion, "_blank", "noopener,noreferrer"); 
+
+        button.dataset.visto = 'true';
+        button.classList.add('visto');
+        linksVistos++;
+        button.textContent = `Enlace ${linksVistos} de ${totalLinks} - ¡VISTO!`;
+        showToast(`Progreso: ${linksVistos} de ${totalLinks} completados.`);
+
+        if (linksVistos === totalLinks) {
+            setTimeout(() => {
+                iniciarPaso2();
+            }, 1000);
+        }
+    });
+});
+
+// --- LÓGICA DEL PASO 2 (TEMPORIZADOR Y PAUSAS) ---
+function actualizarCirculo() {
+    const porcentaje = (tiempoActual / totalTime) * 100;
+    cargadorCirculo.style.background = `conic-gradient(#007bff ${porcentaje}%, #1e1e1e ${porcentaje}%)`;
+    cargadorTiempo.textContent = `${Math.max(0, totalTime - tiempoActual)}s`;
+}
+
+// Detiene el conteo, muestra el botón amarillo, NO abre el enlace automáticamente.
+function pausarCargador(motivo) {
+    if (cargadorInterval) {
+        clearInterval(cargadorInterval);
+        cargadorInterval = null;
+    }
+    
+    mainText.textContent = motivo;
+    
+    const pausaNum = (tiempoActual === 0) ? 1 : pausasRealizadas + 1;
+    const totalInteracciones = totalPausas + 1;
+
+    btnMonetizacionPausa.textContent = `¡VERIFICAR Y CONTINUAR! (Pausa ${pausaNum}/${totalInteracciones})`;
+
+    btnMonetizacionPausa.style.display = 'block';
+    showToast(`Pausa obligatoria. ${Math.max(0, totalTime - tiempoActual)}s restantes.`);
+}
+
+function reanudarCargador() {
+    if (tiempoActual >= totalTime) return;
+
+    btnMonetizacionPausa.style.display = 'none';
+    mainText.textContent = "El archivo se está procesando... Por favor, espera.";
+    
+    cargadorInterval = setInterval(() => {
+        
+        tiempoActual += speedFactor;
+        
+        if (tiempoActual >= totalTime) {
+            tiempoActual = totalTime;
+            actualizarCirculo();
+            finalizarCargador();
+            return;
+        }
+
+        // --- PUNTOS DE PAUSA ESTRATÉGICA ---
+        if (pausasRealizadas < totalPausas) {
+            let siguientePausa = PAUSE_POINTS[pausasRealizadas];
+            
+            if (tiempoActual >= siguientePausa) {
+                tiempoActual = siguientePausa; 
+                actualizarCirculo();
+                
+                pausasRealizadas++;
+                
+                mainTitle.textContent = "PASO 2: Verificación de Archivo";
+                pausarCargador(`¡Pausa! Toca "Verificar y Continuar" para abrir enlace de soporte y continuar.`);
+            }
+        }
+        
+        actualizarCirculo();
+        
+    }, 1000); // 1000 ms = 1 segundo real
+}
+
+function iniciarPaso2() {
+    paso1Container.style.display = 'none';
+    paso2Container.style.display = 'block';
+    
+    mainTitle.textContent = "PASO 2: Verificación de Archivo";
+    
+    // Muestra el cargador en pausa para el primer clic de monetización (Pausa 1/6)
+    pausarCargador("¡Paso 1 completo! Pulsa el botón para iniciar la carga.");
+}
+
+function finalizarCargador() {
+    if (cargadorInterval) clearInterval(cargadorInterval);
+    cargadorCirculo.style.display = 'none'; 
+    
+    mainTitle.textContent = "PASO 3: Verificación Final";
+    mainText.textContent = "¡Carga Completa! El archivo está listo. Haz clic en GENERAR TU ARCHIVO para continuar.";
+    
+    btnMonetizacionPausa.style.display = 'none';
+    btnGenerarArchivo.style.display = 'block';
+    showToast("¡Verificación de archivo completa!");
+}
+
+// --- LÓGICA DE MONETIZACIÓN MANUAL Y REANUDACIÓN (Paso 2) ---
+btnMonetizacionPausa.addEventListener('click', () => {
+    // 1. Abre el enlace de monetización (manual)
+    window.open(linkMonetizacion, "_blank", "noopener,noreferrer"); 
+
+    // 2. Reanuda el cargador después de un breve retraso
+    setTimeout(() => {
+        reanudarCargador();
+    }, 1000); 
+});
+
+// --- LÓGICA DEL PASO 3 (Generar Key) ---
+btnGenerarArchivo.addEventListener("click", ()=>{
+  
+  btnGenerarArchivo.style.display = 'none'; 
+  keyContainer.style.display = 'block'; 
+  
+  // 1. Generar y mostrar la KEY
+  currentGeneratedKey = generateRandomKey();
+  generatedKey.textContent = currentGeneratedKey;
+  keyInput.value = ''; // Limpiar campo
+  
+  mainText.textContent = "¡Copia la Key y pégala para obtener el enlace de descarga!";
+  showToast("Key generada. ¡Cópiala con el botón!");
+});
+
+// --- BOTÓN DE COPIAR KEY ---
+btnCopiarKey.addEventListener('click', () => {
+    // Usar la API del portapapeles
+    navigator.clipboard.writeText(currentGeneratedKey).then(() => {
+        showToast("¡Key copiada al portapapeles!", false);
+        btnCopiarKey.textContent = "¡Copiado!";
+        setTimeout(() => {
+            btnCopiarKey.textContent = "Copiar";
+        }, 2000);
+    }).catch(err => {
+        showToast("Error al copiar. Por favor, hazlo manualmente.", true);
+    });
+});
+
+// --- LÓGICA DEL BOTÓN PONER KEY (Monetización Final con Validación) ---
+btnPonerKey.addEventListener("click", ()=>{
+    
+    const inputVal = keyInput.value.trim().toUpperCase();
+    
+    if (inputVal === currentGeneratedKey) {
+        
+        // 1. **KEY CORRECTA:** Abre el enlace de monetización (ÚNICA monetización en esta fase)
+        window.open(linkMonetizacion, "_blank", "noopener,noreferrer"); 
+        
+        // 2. Esperamos un momento y luego desbloqueamos la descarga
+        setTimeout(() => {
+            keyContainer.style.display = 'none';
+            
+            // 3. Mostrar el enlace de descarga y ASIGNAR LA URL FINAL:
+            finalDownloadLink.href = finalDownloadURL; // 📌 ASIGNACIÓN DEL ENLACE FINAL DE DESCARGA
+            finalDownloadLink.style.display = 'block'; 
+            
+            mainTitle.textContent = "¡DESCARGA LISTA! 🚀";
+            mainText.textContent = "Felicidades, la verificación ha sido exitosa. Haz clic para descargar el Addon.";
+            showToast("¡Key correcta! Enlace final desbloqueado.", false);
+
+        }, 1500); 
+
+    } else {
+        // 1. **KEY INCORRECTA:** NO abre el enlace de monetización
+        keyInput.value = '';
+        // 2. Muestra el mensaje de error en color rojo
+        showToast("ERROR: La Key no coincide. Vuelve a copiarla e intenta de nuevo.", true);
+    }
+});
+
+}); 
+</script>
+</body>
+</html>
+
